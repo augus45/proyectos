@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: db-tareas-container
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Augus456654}
+      POSTGRES_DB: tareas_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./api-tareas
+    container_name: api-tareas-container
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://postgres:Augus456654@db:5432/tareas_db
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend-tareas
+    container_name: frontend-tareas-container
+    ports:
+      - "5173:80"  # Nginx expone el puerto 80, lo mapeamos al 5173 para tu local
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
